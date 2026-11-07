@@ -11,6 +11,28 @@ pub trait Service {
     fn update(&mut self);
 }
 
+#[cfg(any(
+    all(
+        feature = "ups-input-3ph",
+        feature = "ups-output-3ph",
+        any(
+            all(feature = "ups-offline", feature = "ups-off-grid"),
+            all(feature = "ups-online", feature = "ups-grid-supplied")
+        )
+    ),
+    all(
+        feature = "ups-offline",
+        feature = "ups-input-1ph",
+        feature = "ups-output-1ph",
+        feature = "ups-off-grid"
+    ),
+    all(
+        feature = "ups-online",
+        feature = "ups-input-1ph",
+        feature = "ups-output-1ph",
+        feature = "ups-grid-supplied"
+    )
+))]
 pub mod battery_charging;
 pub mod battery_monitoring;
 pub mod energy_metering;

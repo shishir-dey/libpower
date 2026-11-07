@@ -30,7 +30,7 @@ mod tests {
 
     #[test]
     fn test_ups_uses_signal_interface() {
-        use libpower::system::ups::off_grid::UPS;
+        use libpower::system::ups::UPS;
 
         let mut buffer = [0.0f32; 32];
         let mut mains = Signal::new_power_port(230.0, 2.0, Some(50.0), &mut buffer);

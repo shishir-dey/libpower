@@ -1,0 +1,85 @@
+# Online UPS: 1-phase input/output, grid-supplied. ADC thresholds follow the
+# reference board; charging uses calibrated volts/amps and the BMS LFP policy.
+# *_ticks: 100 us loops; *_samples: invocations of that scheduled service.
+
+[startup]
+press_samples = 100
+release_samples = 20
+reset_press_samples = 1000
+relay_ticks = 4
+settle_ticks = 400
+
+[mains]
+missing_adc = 80
+present_adc = 120
+missing_samples = 300
+present_samples = 300
+low_adc = 305
+high_adc = 560
+cut_samples = 32
+recovery_low_adc = 336
+recovery_high_adc = 535
+recovery_samples = 4096
+
+[battery]
+warning_adc = 562
+warning_samples = 32
+low_adc = 552
+low_samples = 2048
+recovery_adc = 654
+recovery_ticks = 512
+high_adc = 766
+high_samples = 512
+fast_high_adc = 783
+fast_high_samples = 128
+
+[protection]
+output_low_adc = 300
+output_low_samples = 1000
+output_high_adc = 376
+output_high_samples = 10
+overload_adc = 100
+overload_count = 60000
+temperature_entry_adc = 809
+temperature_trip_adc = 860
+normal_weight = 1
+hot_weight = 9
+load_weights = [[108, 1], [124, 8], [147, 50], [173, 60], [198, 180], [217, 1200], [235, 4500]]
+fan_sensor_fault_adc = 50
+fan_on_adc = 649
+fan_off_adc = 400
+fan_samples = 2500
+
+[modulation]
+initial = 8
+soft_step = 30
+soft_limit = 500
+soft_complete = 501
+minimum = 350
+maximum = 750
+target_low = 515
+target_high = 516
+collapse_adc = 250
+collapse_drive = 710
+short_adc = 20
+short_samples = 128
+medium_error = 6
+large_error = 12
+small_step = 1
+medium_step = 2
+
+[charging]
+max_charge_voltage = 109.5
+max_charge_current = 20.0
+max_discharge_current = 150.0
+termination_current = 1.0
+voltage_tolerance = 0.3
+restart_drop = 6.0
+termination_samples = 300
+restart_samples = 300
+timeout_samples = 1440000
+current_ramp_amps = 0.1
+duty_step = 1
+thermal_duty = 25
+mains_thresholds = [1800, 2100, 2300, 2500, 2600, 2700]
+duty_limits = [1400, 1380, 1100, 1000, 900, 800, 700]

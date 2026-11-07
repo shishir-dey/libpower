@@ -22,3 +22,21 @@ jobs:
       run: cargo test --verbose
     - name: Run benchmarks
       run: cargo bench --verbose
+
+  ups-features:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        cargo_args:
+          - "--no-default-features"
+          - "--all-features"
+          - "--no-default-features --features ups-offline-3ph-3ph-off-grid"
+          - "--no-default-features --features ups-online-3ph-3ph-grid-supplied"
+          - "--no-default-features --features ups-online-1ph-1ph-grid-supplied"
+          - "--no-default-features --features ups-offline-1ph-1ph-off-grid"
+          - "--no-default-features --features ups-online,ups-input-3ph,ups-output-dc,ups-grid-interactive"
+          - "--no-default-features --features ups-line-interactive,ups-input-1ph,ups-output-3ph,ups-grid-supplied"
+    steps:
+      - uses: actions/checkout@v2
+      - name: Test UPS feature combination
+        run: cargo test --all-targets ${{ matrix.cargo_args }}

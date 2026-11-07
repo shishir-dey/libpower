@@ -71,10 +71,11 @@ src/
 │
 ├── system/                        # System-level implementations
 │   ├── bms/                       # Battery Management System
-│   ├── ess/                       # Energy Storage System
 │   └── ups/                       # Uninterruptible Power Supply
-│       ├── off_grid/
-│       └── on_grid/
+│       ├── specification.rs       # Feature-gated topology, phases, and grid mode
+│       ├── infra/                  # Controllers and events
+│       ├── physical/               # Hardware interfaces and mocks
+│       └── service/                # Shared UPS services
 │
 └── transform/                     # Power system transforms
     ├── abc_dq0.rs                 # ABC to DQ0 transformation

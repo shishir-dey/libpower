@@ -1,4 +1,4 @@
-use crate::system::ups::off_grid::infra::event::{EdgeEventGenerator, EdgeEventId, Event};
+use crate::system::ups::infra::event::{EdgeEventGenerator, EdgeEventId, Event};
 
 /// Events generated from physical GPIO edges.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

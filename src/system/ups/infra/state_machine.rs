@@ -1,5 +1,5 @@
-use crate::system::ups::off_grid::infra::event::Event;
-use crate::system::ups::off_grid::service::{BatteryEvent, Service};
+use crate::system::ups::infra::event::Event;
+use crate::system::ups::service::{BatteryEvent, Service};
 
 /// States for the UPS system.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -64,3 +64,13 @@ impl<'a, S: Service, E: Event<Id = BatteryEvent, Payload = ()>> StateMachine<'a,
         }
     }
 }
+
+// The original service runner above is retained for API compatibility. New
+// applications should use the timed, hardware-independent firmware controller.
+#[cfg(all(
+    feature = "ups-offline",
+    feature = "ups-input-1ph",
+    feature = "ups-output-1ph",
+    feature = "ups-off-grid"
+))]
+pub use super::controller::Controller;

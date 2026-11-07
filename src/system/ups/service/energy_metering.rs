@@ -1,5 +1,5 @@
-use crate::system::ups::off_grid::UPS;
-use crate::system::ups::off_grid::physical::clock::Clock;
+use crate::system::ups::UPS;
+use crate::system::ups::physical::clock::Clock;
 
 /// Energy metering service for calculating energy consumption.
 pub struct EnergyMetering<'a, C: Clock> {

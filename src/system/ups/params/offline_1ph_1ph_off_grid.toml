@@ -1,0 +1,115 @@
+# Offline UPS: single-phase input, single-phase output, off-grid mode
+# ADC units unless named otherwise. *_ticks are 100 us main-loop ticks.
+# *_samples count the relevant scheduled service invocations, not milliseconds.
+# Phase/period ranges are [inclusive lower, exclusive upper].
+
+[transfer]
+switch_samples = 16
+inactive_ticks = 512
+mains_relay_ticks = 14
+mains_complete_ticks = 32
+inverter_relay_ticks = 4
+inverter_settle_ticks = 75
+sag_settle_ticks = 35
+fault_settle_ticks = 100
+ups_settle_ticks = 30
+retry_ticks = 32768
+
+[mains]
+low_adc = 235
+high_adc = 482
+low_samples = 256
+high_samples = 32
+recovery_samples = 16384
+frequency_samples = 1024
+sag_adc = 490
+sag_samples = 100
+recovery_voltage = [255, 464]
+recovery_period = [182, 218]
+cut_period = [170, 226]
+low_phase = [70, 80]
+transfer_phase = [45, 55]
+sag_phase = [60, 70]
+inverter_phase = [40, 50]
+
+[temperature]
+shutdown_adc = 269
+warning_adc = 294
+recovery_adc = 527
+fan_on_adc = 573
+fan_off_adc = 622
+
+[battery]
+high_recovery_adc = 906
+high_recovery_samples = 1024
+high_adc = 936
+high_samples = 1024
+warning_adc = 660
+warning_samples = 128
+low_adc = 647
+low_samples = 1024
+fast_low_adc = 600
+fast_low_samples = 256
+recovery_adc = 682
+recovery_samples = 300
+
+[load]
+fan_on_adc = 15
+fan_off_adc = 10
+overload_adc = 350
+clear_samples = 501
+trip_count = 30000
+trip_attempts = 2
+normal_increment = 1
+hot_increment = 7
+weights = [[192, 1], [218, 4], [262, 6], [306, 8], [350, 10], [395, 30], [420, 30], [480, 80]]
+
+[modulation]
+medium_step = 2
+small_step = 1
+initial = 210
+step = 30
+soft_limit = 500
+soft_complete = 501
+collapse_adc = 250
+collapse_drive = 710
+short_adc = 20
+short_samples = 128
+target_low = 460
+target_high = 462
+large_error = 12
+medium_error = 6
+maximum = 780
+minimum = 350
+
+[fuse]
+recovery_voltage = 80
+recovery_samples = 1024
+ups_adc = 200
+inverter_voltage = 50
+off_ticks = 1138
+ups_ticks = 200
+inverter_ticks = 1130
+backup_loss_samples = 11
+backup_samples = 1024
+
+[alarm]
+blink_mask = 8192
+
+# LFP-only CC/CV. Example 30-series simulation limits; a live BMS supplies
+# pack-specific limits via ChargePolicy. Voltage is volts, current is amperes.
+[charging]
+max_charge_voltage = 109.5
+max_charge_current = 20.0
+max_discharge_current = 150.0
+termination_current = 1.0
+voltage_tolerance = 0.3
+restart_drop = 6.0
+termination_samples = 300
+restart_samples = 300
+timeout_samples = 1440000
+current_ramp_amps = 0.1
+duty_step = 1
+thermal_duty = 25
+mains_thresholds = [1800, 2100, 2300, 2500, 2600, 2700]
+duty_limits = [1400, 1380, 1100, 1000, 900, 800, 700]

@@ -17,3 +17,56 @@ libm = "0.2"
 serde = { version = "1.0", default-features = false, features = ["derive", "alloc"] }
 toml = { version = "1.1", default-features = false, features = ["parse", "serde"] }
 heapless = "0.9"
+
+[dev-dependencies]
+criterion = { version = "0.5", default-features = false }
+
+[[bench]]
+name = "ups"
+harness = false
+required-features = ["ups-offline", "ups-input-1ph", "ups-output-1ph", "ups-off-grid"]
+
+[features]
+default = ["ups-offline-1ph-1ph-off-grid"]
+# Implemented profile. Axis features are additive capability gates.
+ups-offline-1ph-1ph-off-grid = ["ups-offline", "ups-input-1ph", "ups-output-1ph", "ups-off-grid"]
+ups-offline-3ph-3ph-off-grid = ["ups-offline", "ups-input-3ph", "ups-output-3ph", "ups-off-grid"]
+ups-online-3ph-3ph-grid-supplied = ["ups-online", "ups-input-3ph", "ups-output-3ph", "ups-grid-supplied"]
+ups-offline = []
+ups-line-interactive = []
+ups-online = []
+ups-online-1ph-1ph-grid-supplied = ["ups-online", "ups-input-1ph", "ups-output-1ph", "ups-grid-supplied"]
+ups-input-1ph = []
+ups-input-3ph = []
+ups-output-1ph = []
+ups-output-3ph = []
+ups-output-dc = []
+ups-grid-supplied = []
+ups-off-grid = []
+ups-grid-interactive = []
+
+[[test]]
+name = "ups_controller"
+required-features = ["ups-offline", "ups-input-1ph", "ups-output-1ph", "ups-off-grid"]
+
+[[test]]
+name = "ups_config"
+required-features = ["ups-offline", "ups-input-1ph", "ups-output-1ph", "ups-off-grid"]
+
+[[test]]
+name = "ups_lfp"
+required-features = ["ups-offline", "ups-input-1ph", "ups-output-1ph", "ups-off-grid"]
+
+[[test]]
+name = "ups_online"
+required-features = ["ups-online", "ups-input-1ph", "ups-output-1ph", "ups-grid-supplied"]
+
+[[bench]]
+name = "ups_online"
+harness = false
+required-features = ["ups-online", "ups-input-1ph", "ups-output-1ph", "ups-grid-supplied"]
+
+[[bench]]
+name = "ups_three_phase"
+harness = false
+required-features = ["ups-input-3ph", "ups-output-3ph"]

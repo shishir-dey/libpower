@@ -1,4 +1,4 @@
-use crate::system::ups::off_grid::physical::serial::Serial;
+use crate::system::ups::physical::serial::Serial;
 /// Modbus master implementation for UPS system services.
 ///
 /// This module provides a Modbus RTU master for communicating with devices
