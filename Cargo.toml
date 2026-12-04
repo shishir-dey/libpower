@@ -9,11 +9,24 @@ repository = "https://github.com/shishir-dey/libpower"
 homepage = "https://shishir-dey.github.io/libpower/"
 documentation = "https://shishir-dey.github.io/libpower/"
 readme = "README.md"
-keywords = ["power-electronics", "control-systems", "dsp", "embedded-systems", "mppt"]
+keywords = [
+    "power-electronics",
+    "control-systems",
+    "dsp",
+    "embedded-systems",
+    "mppt",
+]
 categories = ["embedded", "hardware-support", "science", "algorithms", "no-std"]
 
 [dependencies]
 libm = "0.2"
-serde = { version = "1.0", default-features = false, features = ["derive", "alloc"] }
-toml = { version = "1.1", default-features = false, features = ["parse", "serde"] }
+serde = { version = "1.0", default-features = false, features = [
+    "derive",
+    "alloc",
+] }
+toml = { version = "1.1", default-features = false, features = [
+    "parse",
+    "serde",
+] }
 heapless = "0.9"
+uom = { version = "0.38", default-features = false, features = ["f32"] }

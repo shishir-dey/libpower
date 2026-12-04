@@ -46,6 +46,13 @@
 //! - Standalone PV systems
 //! - Water pumping systems
 //! - Small-scale solar installations
+//! 
+
+extern crate uom;
+use uom::si::u32::*;
+use uom::si::Voltage::volt;
+use uom::si::ElectricCurrent::ampere;
+use uom::si::Power::watt;
 
 /// MPPT action enumeration for internal state tracking.
 ///
@@ -72,8 +79,6 @@ enum VMPPAction {
 /// ```rust
 /// use libpower::mppt::perturb_and_observe::MPPT;
 ///
-/// // Create and configure MPPT controller
-/// let mut mppt = MPPT::new();
 /// mppt.set_step_size(0.1);        // 0.1V voltage steps
 /// mppt.set_mppt_v_out_max(30.0);  // 30V maximum output
 /// mppt.set_mppt_v_out_min(12.0);  // 12V minimum output
@@ -114,29 +119,29 @@ enum VMPPAction {
 /// ```
 pub struct MPPT {
     /// Current PV current measurement (A)
-    pv_i: f32,
+    pv_i: ampere,
     /// Current PV voltage measurement (V)
-    pv_v: f32,
+    pv_v: volt,
     /// Previous PV voltage measurement (V)
-    pv_v_prev: f32,
+    pv_v_prev: volt,
     /// Current PV power calculation (W)
-    pv_power: f32,
+    pv_power: watt,
     /// Previous PV power calculation (W)
-    pv_power_prev: f32,
+    pv_power_prev: watt,
     /// Power change from previous iteration (W)
-    delta_pv_power: f32,
+    delta_pv_power: watt,
     /// Minimum power change threshold (W) - currently unused
-    delta_p_min: f32,
+    delta_p_min: watt,
     /// Next MPPT action (INCREMENT or DECREMENT)
     mppt_v_out_action: VMPPAction,
     /// Maximum voltage reference limit (V)
-    mppt_v_out_max: f32,
+    mppt_v_out_max: volt,
     /// Minimum voltage reference limit (V)
-    mppt_v_out_min: f32,
+    mppt_v_out_min: volt, 
     /// Voltage step size for perturbation (V)
-    step_size: f32,
+    step_size: volt,
     /// Current voltage reference output (V)
-    mppt_v_out: f32,
+    mppt_v_out: volt,
     /// MPPT enable flag (currently unused)
     mppt_enable: bool,
     /// First calculation flag to skip initial comparison
@@ -160,18 +165,18 @@ impl MPPT {
     /// ```
     pub fn new() -> MPPT {
         MPPT {
-            pv_i: 0.0,
-            pv_v: 0.0,
-            pv_v_prev: 0.0,
-            pv_power: 0.0,
-            pv_power_prev: 0.0,
-            delta_pv_power: 0.0,
-            delta_p_min: 0.0,
+            pv_i: 0.0 * ampere,
+            pv_v: 0.0 * volt,
+            pv_v_prev: 0.0 * volt,
+            pv_power: 0.0 * watt,
+            pv_power_prev: 0.0 * watt,
+            delta_pv_power: 0.0 * watt,
+            delta_p_min: 0.0 * watt,
             mppt_v_out_action: VMPPAction::INCREMENT,
-            mppt_v_out_max: 0.0,
-            mppt_v_out_min: 0.0,
-            step_size: 0.0,
-            mppt_v_out: 0.0,
+            mppt_v_out_max: 0.0 * volt,
+            mppt_v_out_min: 0.0 * volt,
+            step_size: 0.0 * volt,
+            mppt_v_out: 0.0 * volt,
             mppt_enable: true,
             mppt_first: true,
         }
@@ -201,7 +206,7 @@ impl MPPT {
     /// let voltage_ref = mppt.get_mppt_v_out();
     /// assert!(voltage_ref >= 0.0 && voltage_ref <= 25.0);
     /// ```
-    pub fn get_mppt_v_out(&self) -> f32 {
+    pub fn get_mppt_v_out(&self) -> volt {
         self.mppt_v_out
     }
 
@@ -220,7 +225,7 @@ impl MPPT {
     /// mppt.calculate(5.2, 18.0);
     /// assert_eq!(mppt.get_pv_i(), 5.2);
     /// ```
-    pub fn get_pv_i(&self) -> f32 {
+    pub fn get_pv_i(&self) -> ampere {
         self.pv_i
     }
 
@@ -239,7 +244,7 @@ impl MPPT {
     /// mppt.calculate(5.0, 18.5);
     /// assert_eq!(mppt.get_pv_v(), 18.5);
     /// ```
-    pub fn get_pv_v(&self) -> f32 {
+    pub fn get_pv_v(&self) -> volt{
         self.pv_v
     }
 
@@ -260,7 +265,7 @@ impl MPPT {
     /// mppt.calculate(5.0, 18.0);
     /// assert_eq!(mppt.get_pv_power(), 90.0); // 5.0A × 18.0V = 90.0W
     /// ```
-    pub fn get_pv_power(&self) -> f32 {
+    pub fn get_pv_power(&self) ->watt {
         self.pv_power
     }
 
@@ -281,7 +286,7 @@ impl MPPT {
     /// let mut mppt = MPPT::new();
     /// mppt.set_mppt_v_out_max(30.0);  // 30V maximum for safety
     /// ```
-    pub fn set_mppt_v_out_max(&mut self, value: f32) {
+    pub fn set_mppt_v_out_max(&mut self, value: volt) {
         self.mppt_v_out_max = value;
     }
 
@@ -302,7 +307,7 @@ impl MPPT {
     /// let mut mppt = MPPT::new();
     /// mppt.set_mppt_v_out_min(12.0);  // 12V minimum for battery charging
     /// ```
-    pub fn set_mppt_v_out_min(&mut self, value: f32) {
+    pub fn set_mppt_v_out_min(&mut self, value: volt) {
         self.mppt_v_out_min = value;
     }
 
@@ -330,7 +335,7 @@ impl MPPT {
     /// let mut mppt = MPPT::new();
     /// mppt.set_step_size(0.1);  // 0.1V steps for moderate tracking speed
     /// ```
-    pub fn set_step_size(&mut self, value: f32) {
+    pub fn set_step_size(&mut self, value: volt) {
         self.step_size = value;
     }
 
@@ -397,7 +402,7 @@ impl MPPT {
     ///              mppt.get_pv_power(), mppt.get_mppt_v_out());
     /// }
     /// ```
-    pub fn calculate(&mut self, pv_i: f32, pv_v: f32) {
+    pub fn calculate(&mut self, pv_i: ampere, pv_v: volt) {
         if self.mppt_first {
             // Store current measurements for both old and current values on first call
             self.pv_i = pv_i;
