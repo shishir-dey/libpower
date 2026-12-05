@@ -58,6 +58,14 @@
 ///
 /// This enum represents the direction of the next voltage perturbation
 /// based on the incremental conductance analysis.
+///
+extern crate uom;
+
+use serde::de::value::EnumAccessDeserializer;
+use uom::si::electric_current::ampere;
+use uom::si::electric_potential::volt;
+use uom::si::f32::{ElectricCurrent, ElectricPotential};
+
 #[derive(Debug, Clone, Copy)]
 enum VMPPAction {
     /// Increase the reference voltage
@@ -121,39 +129,39 @@ enum VMPPAction {
 /// ```
 pub struct MPPT {
     /// Current PV current measurement (A)
-    pv_i: f32,
+    pv_i: ElectricCurrent,
     /// Current PV voltage measurement (V)
-    pv_v: f32,
+    pv_v: ElectricPotential,
     /// High current limit (unused in current implementation)
-    pv_i_high: f32,
+    pv_i_high: ElectricCurrent,
     /// Low current limit (unused in current implementation)
-    pv_i_low: f32,
+    pv_i_low: ElectricCurrent,
     /// High voltage limit (unused in current implementation)
-    pv_v_high: f32,
+    pv_v_high: ElectricPotential,
     /// Low voltage limit (unused in current implementation)
-    pv_v_low: f32,
+    pv_v_low: ElectricPotential,
     /// Voltage perturbation step size (V)
-    step_size: f32,
+    step_size: ElectricPotential,
     /// Current voltage reference output (V)
-    mppt_v_out: f32,
+    mppt_v_out: ElectricPotential,
     /// Next MPPT action (INCREMENT or DECREMENT)
     mppt_v_out_action: VMPPAction,
     /// Maximum voltage reference limit (V)
-    mppt_v_out_max: f32,
+    mppt_v_out_max: ElectricPotential,
     /// Minimum voltage reference limit (V)
-    mppt_v_out_min: f32,
+    mppt_v_out_min: ElectricPotential,
     /// Instantaneous conductance (I/V)
     conductance: f32,
     /// Incremental conductance (dI/dV)
     incremental_conductance: f32,
     /// Voltage change from previous iteration (V)
-    delta_pv_v: f32,
+    delta_pv_v: ElectricPotential,
     /// Current change from previous iteration (A)
-    delta_pv_i: f32,
+    delta_pv_i: ElectricCurrent,
     /// Previous voltage measurement (V)
-    pv_v_old: f32,
+    pv_v_old: ElectricPotential,
     /// Previous current measurement (A)
-    pv_i_old: f32,
+    pv_i_old: ElectricCurrent,
     /// MPPT enable flag (currently unused)
     mppt_enable: bool,
     /// First calculation flag to skip initial comparison
@@ -177,23 +185,23 @@ impl MPPT {
     /// ```
     pub fn new() -> MPPT {
         MPPT {
-            pv_i: 0.0,
-            pv_v: 0.0,
-            pv_i_high: 0.0,
-            pv_i_low: 0.0,
-            pv_v_high: 0.0,
-            pv_v_low: 0.0,
-            step_size: 0.0,
-            mppt_v_out: 0.0,
+            pv_i: ElectricCurrent::new::<ampere>(0.0),
+            pv_v: ElectricPotential::new::<volt>(0.0),
+            pv_i_high: ElectricCurrent::new::<ampere>(0.0),
+            pv_i_low: ElectricCurrent::new::<ampere>(0.0),
+            pv_v_high: ElectricPotential::new::<volt>(0.0),
+            pv_v_low: ElectricPotential::new::<volt>(0.0),
+            step_size: ElectricPotential::new::<volt>(0.0),
+            mppt_v_out: ElectricPotential::new::<volt>(0.0),
             mppt_v_out_action: VMPPAction::INCREMENT,
-            mppt_v_out_max: 0.0,
-            mppt_v_out_min: 0.0,
+            mppt_v_out_max: ElectricPotential::new::<volt>(0.0),
+            mppt_v_out_min: ElectricPotential::new::<volt>(0.0),
             conductance: 0.0,
             incremental_conductance: 0.0,
-            delta_pv_v: 0.0,
-            delta_pv_i: 0.0,
-            pv_v_old: 0.0,
-            pv_i_old: 0.0,
+            delta_pv_v: ElectricPotential::new::<volt>(0.0),
+            delta_pv_i: ElectricCurrent::new::<ampere>(0.0),
+            pv_v_old: ElectricPotential::new::<volt>(0.0),
+            pv_i_old: ElectricCurrent::new::<ampere>(0.0),
             mppt_enable: true,
             mppt_first: true,
         }
@@ -214,7 +222,7 @@ impl MPPT {
     /// mppt.calculate(5.2, 18.0);
     /// assert_eq!(mppt.get_pv_i(), 5.2);
     /// ```
-    pub fn get_pv_i(&self) -> f32 {
+    pub fn get_pv_i(&self) -> ElectricCurrent {
         self.pv_i
     }
 
@@ -233,7 +241,7 @@ impl MPPT {
     /// mppt.calculate(5.0, 18.5);
     /// assert_eq!(mppt.get_pv_v(), 18.5);
     /// ```
-    pub fn get_pv_v(&self) -> f32 {
+    pub fn get_pv_v(&self) -> ElectricPotential {
         self.pv_v
     }
 
@@ -242,7 +250,7 @@ impl MPPT {
     /// # Returns
     ///
     /// The high current limit in Amperes (currently unused).
-    pub fn get_pv_i_high(&self) -> f32 {
+    pub fn get_pv_i_high(&self) -> ElectricCurrent {
         self.pv_i_high
     }
 
@@ -251,7 +259,7 @@ impl MPPT {
     /// # Returns
     ///
     /// The high voltage limit in Volts (currently unused).
-    pub fn get_pv_v_high(&self) -> f32 {
+    pub fn get_pv_v_high(&self) -> ElectricPotential {
         self.pv_v_high
     }
 
@@ -270,16 +278,16 @@ impl MPPT {
     /// use libpower::mppt::incremental_conductance::MPPT;
     ///
     /// let mut mppt = MPPT::new();
-    /// mppt.set_step_size(0.1);
-    /// mppt.set_mppt_v_out_max(25.0);
+    /// mppt.set_step_size(ElectricPotential::new::<volt>(0.1));
+    /// mppt.set_mppt_v_out_max(ElectricPotential::new::<volt>(25.0));
     ///
-    /// mppt.calculate(5.0, 18.0);  // First call
-    /// mppt.calculate(5.1, 18.2);  // Second call - should adjust reference
+    /// mppt.calculate(ElectricCurrent::new::<ampere>(5.0), ElectricPotential::new::<volt>(18.0));  // First call
+    /// mppt.calculate(ElectricCurrent::new::<ampere>(5.1), ElectricPotential::new::<volt>(18.2));  // Second call - should adjust reference
     ///
     /// let voltage_ref = mppt.get_mppt_v_out();
-    /// assert!(voltage_ref >= 0.0 && voltage_ref <= 25.0);
+    /// assert!(voltage_ref >= ElectricPotential::new::<volt>(0.0) && voltage_ref <= ElectricPotential::new::<volt>(25.0));
     /// ```
-    pub fn get_mppt_v_out(&self) -> f32 {
+    pub fn get_mppt_v_out(&self) -> ElectricPotential {
         self.mppt_v_out
     }
 
@@ -300,7 +308,7 @@ impl MPPT {
     /// let mut mppt = MPPT::new();
     /// mppt.set_mppt_v_out_max(30.0);  // 30V maximum for safety
     /// ```
-    pub fn set_mppt_v_out_max(&mut self, mppt_v_out_max: f32) {
+    pub fn set_mppt_v_out_max(&mut self, mppt_v_out_max: ElectricPotential) {
         self.mppt_v_out_max = mppt_v_out_max;
     }
 
@@ -321,7 +329,7 @@ impl MPPT {
     /// let mut mppt = MPPT::new();
     /// mppt.set_mppt_v_out_min(12.0);  // 12V minimum for battery charging
     /// ```
-    pub fn set_mppt_v_out_min(&mut self, mppt_v_out_min: f32) {
+    pub fn set_mppt_v_out_min(&mut self, mppt_v_out_min: ElectricPotential) {
         self.mppt_v_out_min = mppt_v_out_min;
     }
 
@@ -350,7 +358,7 @@ impl MPPT {
     /// let mut mppt = MPPT::new();
     /// mppt.set_step_size(0.05);  // Small steps for high precision
     /// ```
-    pub fn set_step_size(&mut self, step_size: f32) {
+    pub fn set_step_size(&mut self, step_size: ElectricPotential) {
         self.step_size = step_size;
     }
 
@@ -427,7 +435,7 @@ impl MPPT {
     ///              mppt.get_pv_i(), mppt.get_pv_v(), mppt.get_mppt_v_out());
     /// }
     /// ```
-    pub fn calculate(&mut self, pv_i: f32, pv_v: f32) {
+    pub fn calculate(&mut self, pv_i: ElectricCurrent, pv_v: ElectricPotential) {
         if self.mppt_first {
             // Store current measurements for both old and current values on first call
             self.pv_i = pv_i;
@@ -442,14 +450,14 @@ impl MPPT {
             self.delta_pv_v = self.pv_v - self.pv_v_old;
 
             // Determine if the conductance is positive or negative
-            if self.delta_pv_v > 0.0 {
-                if self.delta_pv_i > 0.0 {
+            if self.delta_pv_v > ElectricPotential::new::<volt>(0.0) {
+                if self.delta_pv_i > ElectricCurrent::new::<ampere>(0.0) {
                     self.mppt_v_out_action = VMPPAction::INCREMENT;
                 } else {
                     self.mppt_v_out_action = VMPPAction::DECREMENT;
                 }
             } else {
-                if self.delta_pv_i < 0.0 {
+                if self.delta_pv_i < ElectricCurrent::new::<ampere>(0.0) {
                     self.mppt_v_out_action = VMPPAction::INCREMENT;
                 } else {
                     self.mppt_v_out_action = VMPPAction::DECREMENT;
