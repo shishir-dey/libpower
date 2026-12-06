@@ -68,18 +68,22 @@
 //!
 //! ```rust
 //! use libpower::mppt::perturb_and_observe::MPPT;
+//! use uom::si::electric_current::ampere;
+//! use uom::si::electric_potential::volt;
+//! use uom::si::f32::{ElectricCurrent, ElectricPotential};
+//! use uom::fmt::DisplayStyle::Abbreviation;
 //!
 //! // Create and configure MPPT tracker
 //! let mut mppt = MPPT::new();
-//! mppt.set_step_size(0.1);           // 0.1V step size
-//! mppt.set_mppt_v_out_max(24.0);     // 24V maximum
-//! mppt.set_mppt_v_out_min(12.0);     // 12V minimum
+//! mppt.set_step_size(ElectricPotential::new::<volt>(0.1));           // 0.1V step size
+//! mppt.set_mppt_v_out_max(ElectricPotential::new::<volt>(24.0));     // 24V maximum
+//! mppt.set_mppt_v_out_min(ElectricPotential::new::<volt>(12.0));     // 12V minimum
 //!
 //! // Simulate control loop samples
 //! let pv_measurements = [
-//!     (5.0, 18.0),  // (current, voltage) pairs
-//!     (5.1, 18.2),
-//!     (5.2, 18.1),
+//!     (ElectricCurrent::new::<ampere>(5.0), ElectricPotential::new::<volt>(18.0)),  // (current, voltage) pairs
+//!     (ElectricCurrent::new::<ampere>(5.1), ElectricPotential::new::<volt>(18.2)),
+//!     (ElectricCurrent::new::<ampere>(5.2), ElectricPotential::new::<volt>(18.1)),
 //! ];
 //!
 //! for (pv_current, pv_voltage) in pv_measurements.iter() {

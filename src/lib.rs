@@ -63,15 +63,19 @@
 //!
 //! ```rust
 //! use libpower::mppt::perturb_and_observe::MPPT;
+//! use uom::si::electric_current::ampere;
+//! use uom::si::electric_potential::volt;
+//! use uom::si::f32::{ElectricCurrent, ElectricPotential};
+//! use uom::fmt::DisplayStyle::Abbreviation;
 //!
 //! let mut mppt = MPPT::new();
-//! mppt.set_step_size(0.1);
-//! mppt.set_mppt_v_out_max(24.0);
-//! mppt.set_mppt_v_out_min(12.0);
+//! mppt.set_step_size(ElectricPotential::new::<volt>(0.1));
+//! mppt.set_mppt_v_out_max(ElectricPotential::new::<volt>(24.0));
+//! mppt.set_mppt_v_out_min(ElectricPotential::new::<volt>(12.0));
 //!
 //! // In your control loop
-//! let pv_current = 5.0; // Example: 5A
-//! let pv_voltage = 18.0; // Example: 18V
+//! let pv_current = ElectricCurrent::new::<ampere>(5.0);
+//! let pv_voltage = ElectricPotential::new::<volt>(18.0);
 //! mppt.calculate(pv_current, pv_voltage);
 //! let reference_voltage = mppt.get_mppt_v_out();
 //! ```
