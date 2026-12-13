@@ -98,4 +98,20 @@ mod tests {
         assert_float_absolute_eq!(alpha, 1.0, 1e-3);
         assert_float_absolute_eq!(beta, 0.0, 1e-3);
     }
+
+    #[test]
+    fn abc2abg_test() {
+        let (alpha, beta, gamma) = abc2abg(1., 0., 0.);
+        assert_float_absolute_eq!(alpha, 2. / 3., 1e-6);
+        assert_float_absolute_eq!(beta, 0., 1e-6);
+        assert_float_absolute_eq!(gamma, 1. / 3., 1e-6);
+    }
+
+    #[test]
+    fn abg2abc_test() {
+        let (a, b, c) = abg2abc(1., 0., 0.);
+        assert_float_absolute_eq!(a, 1., 1e-6);
+        assert_float_absolute_eq!(b, -0.5, 1e-6);
+        assert_float_absolute_eq!(c, -0.5, 1e-6);
+    }
 }

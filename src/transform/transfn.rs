@@ -56,3 +56,37 @@ pub fn dq2ab(d: f32, q: f32, theta: Angle) -> (f32, f32) {
     // don't reinvent the wheel
     ab2dq(d, q, -theta)
 }
+
+/// convenience function to transform from abc to d-q. this is a combination of the abc2ab and ab2dq transformations.
+pub fn abc2dq(a: f32, b: f32, c: f32, theta: Angle) -> (f32, f32) {
+    let (alpha, beta) = abc2ab(a, b, c);
+    ab2dq(alpha, beta, theta)
+}
+
+/// convenience function to transform from d-q to abc. this is a combination of the dq2ab and ab2abc transformations.
+pub fn dq2abc(d: f32, q: f32, theta: Angle) -> (f32, f32, f32) {
+    let (alpha, beta) = dq2ab(d, q, theta);
+    ab2abc(alpha, beta)
+}
+
+/// clarke transformation for asymmetric systems (not adding up to 0).
+/// this transformation is used to transform a 3 phase system to a 2
+/// dimensional plane while maintaining the average value of the input signals.
+pub fn abc2abg(a: f32, b: f32, c: f32) -> (f32, f32, f32) {
+    let alpha: f32 = (a - b / 2. - c / 2.) * 2. / 3.;
+    let beta: f32 = (b - c) * SQRT_3 / 3.;
+    let gamma: f32 = (a + b + c) / 3.;
+
+    (alpha, beta, gamma)
+}
+
+/// inverse clarke transformation for asymmetric systems (not adding up to 0).
+/// this transformation is used to transform a 2 dimensional plane back to a
+/// 3 phase system while maintaining the average value of the input signals.
+pub fn abg2abc(alpha: f32, beta: f32, gamma: f32) -> (f32, f32, f32) {
+    let a: f32 = alpha + gamma;
+    let b: f32 = -0.5 * alpha + SQRT_3 / 2. * beta + gamma;
+    let c: f32 = -0.5 * alpha - SQRT_3 / 2. * beta + gamma;
+
+    (a, b, c)
+}
