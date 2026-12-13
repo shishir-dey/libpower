@@ -1,11 +1,10 @@
 #[cfg(test)]
 
 mod tests {
+    use assert_float_eq::*;
     use libpower::transform::transfn::*;
     use uom::si::angle::radian;
     use uom::si::f32::Angle;
-    #[macro_use]
-    use assert_float_eq::*;
 
     #[test]
     fn abc2ab_test() {

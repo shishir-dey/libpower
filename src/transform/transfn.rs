@@ -25,13 +25,16 @@ use uom::si::f32::Angle;
 const SQRT_3: f32 = 1.7320508075688772;
 
 /// symmetric clarke transformation from abc to alpha-beta
-pub fn abc2ab(a: f32, b: f32, c: f32) -> (f32, f32) {
+/// transforming a 3 phase system to a 2 dimensional plane.
+pub fn abc2ab(a: f32, b: f32, _c: f32) -> (f32, f32) {
     let alpha: f32 = a;
     let beta: f32 = a / SQRT_3 + 2. * b / SQRT_3;
 
     (alpha, beta)
 }
 
+/// symmetric clarke transformation from alpha-beta to abc
+/// transforming a 2 dimensional plane back to a 3 phase system.
 pub fn ab2abc(alpha: f32, beta: f32) -> (f32, f32, f32) {
     let a: f32 = alpha;
     let b: f32 = -0.5 * alpha + SQRT_3 / 2. * beta;
@@ -39,7 +42,7 @@ pub fn ab2abc(alpha: f32, beta: f32) -> (f32, f32, f32) {
     (a, b, c)
 }
 
-/// symmetric park transformation from alpha-beta to d-q
+/// symmetric park transformation from alpha-beta to d-q. this is a rotation of the alpha-beta plane by theta.
 pub fn ab2dq(alpha: f32, beta: f32, theta: Angle) -> (f32, f32) {
     let (theta_sin, theta_cos) = <f32 as F32Ext>::sin_cos(theta.get::<uom::si::angle::radian>());
 
@@ -48,10 +51,8 @@ pub fn ab2dq(alpha: f32, beta: f32, theta: Angle) -> (f32, f32) {
     (d, q)
 }
 
+/// symmetric park transformation from d-q to alpha-beta. this is the inverse of the ab2dq transformation.
 pub fn dq2ab(d: f32, q: f32, theta: Angle) -> (f32, f32) {
-    let (theta_sin, theta_cos) = <f32 as F32Ext>::sin_cos(theta.get::<uom::si::angle::radian>());
-
-    let alpha: f32 = d * theta_cos - q * theta_sin;
-    let beta: f32 = d * theta_sin + q * theta_cos;
-    (alpha, beta)
+    // don't reinvent the wheel
+    ab2dq(d, q, -theta)
 }
