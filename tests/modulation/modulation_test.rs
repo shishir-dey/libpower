@@ -19,7 +19,7 @@ mod tests {
 
             let res = modulation::center(v_bus, v_phases);
 
-            assert_float_absolute_eq!(res[0], 7., 1e-6);
+            assert_float_absolute_eq!(res[0].get::<volt>(), 7., 1e-6);
         }
     }
 }

@@ -73,14 +73,15 @@ fn abs_max_voltage(voltages: [ElectricPotential; 3]) -> ElectricPotential {
 ///
 /// ```rust
 /// use uom::si::f32::ElectricPotential;
+/// use uom::si::electric_potential::volt;
 /// use libpower::modulation::*;
 ///
 /// fn compute_b6()
 /// {
-///    let vbus = ElectricPotential::<volt>::new(12);
-///    let vmot = [ElectricPotential::<volt>::new(1.), ElectricPotential::<volt>::new(-5.), ElectricPotential::<volt>::new(3.)];
+///    let vbus = ElectricPotential::new::<volt>(12.);
+///    let vmot = [ElectricPotential::new::<volt>(1.), ElectricPotential::new::<volt>(-5.), ElectricPotential::new::<volt>(3.)];
 ///  
-///    let res = modulation::center(vbus, vmot[0], vmot[1], vmot[2]);
+///    let res = modulation::center(vbus, vmot);
 ///
 ///    // res should contain voltages between 0V and 12V - as they are accepted by a b6 inverter.
 ///    //
@@ -96,7 +97,7 @@ pub fn center(
     let vbus_half = v_bus / 2.;
 
     [
-        v_phases[1] + vbus_half,
+        v_phases[0] + vbus_half,
         v_phases[1] + vbus_half,
         v_phases[2] + vbus_half,
     ]
