@@ -40,12 +40,6 @@ fn min_voltage(voltages: [ElectricPotential; 3]) -> ElectricPotential {
 }
 
 fn abs_max_voltage(voltages: [ElectricPotential; 3]) -> ElectricPotential {
-    let signs = [
-        voltages[0].value.is_sign_positive(),
-        voltages[1].value.is_sign_positive(),
-        voltages[2].value.is_sign_positive(),
-    ];
-
     let vals: [f32; 3] = [
         voltages[0].get::<volt>(),
         voltages[1].get::<volt>(),
@@ -89,6 +83,7 @@ fn abs_max_voltage(voltages: [ElectricPotential; 3]) -> ElectricPotential {
 ///    // inverter.set_output(res);
 ///    
 /// }
+/// ```
 ///
 pub fn center(
     v_bus: ElectricPotential,
@@ -108,6 +103,26 @@ pub fn center(
 /// - one of the 3 half bridges your b6 inverter consists of does not have switching losses
 /// - you do not need to feed V_bus back because the dominat voltage is a constant (0V)
 /// - your motor phase voltages can be 2/3 of V_bus (instead of V_bus / 2 with center)
+/// example
+///
+/// ```rust
+/// use uom::si::f32::ElectricPotential;
+/// use uom::si::electric_potential::volt;
+/// use libpower::modulation::*;
+///
+/// fn compute_b6()
+/// {
+///    let vmot = [ElectricPotential::new::<volt>(1.), ElectricPotential::new::<volt>(-5.), ElectricPotential::new::<volt>(3.)];
+///  
+///    let res = modulation::flat120(vmot);
+///
+///    // res should contain voltages between 0V and 12V - as they are accepted by a b6 inverter.
+///    //
+///    // feed it to your inverter
+///    // inverter.set_output(res);
+///    
+/// }
+/// ```
 pub fn flat120(v_phases: [ElectricPotential; 3]) -> [ElectricPotential; 3] {
     // find minimum voltage in motor phases
     let v_min = min_voltage(v_phases);
@@ -124,6 +139,27 @@ pub fn flat120(v_phases: [ElectricPotential; 3]) -> [ElectricPotential; 3] {
 /// conduction losses are equally distributed over high side and low side MOSFETs, instead of only
 /// heating low side with it. It is told that this modulation has EMI issues. If you find out something
 /// about it, mail me.
+///
+/// example
+///
+/// ```rust
+/// use uom::si::f32::ElectricPotential;
+/// use uom::si::electric_potential::volt;
+/// use libpower::modulation::*;
+///
+/// fn compute_b6()
+/// {
+///    let vmot = [ElectricPotential::new::<volt>(1.), ElectricPotential::new::<volt>(-5.), ElectricPotential::new::<volt>(3.)];
+///  
+///    let res = modulation::flat60(ElectricPotential::new::<volt>(12.), vmot);
+///
+///    // res should contain voltages between 0V and 12V - as they are accepted by a b6 inverter.
+///    //
+///    // feed it to your inverter
+///    // inverter.set_output(res);
+///    
+/// }
+/// ```
 pub fn flat60(
     v_bus: ElectricPotential,
     v_phases: [ElectricPotential; 3],
